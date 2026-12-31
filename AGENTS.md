@@ -1,4 +1,4 @@
-# Universal AI Quality Router
+# AI Intent to Proof Router
 
 ## Purpose
 

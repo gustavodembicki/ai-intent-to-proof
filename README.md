@@ -1,4 +1,4 @@
-# AI Quality Knowledge
+# AI Intent to Proof
 
 A vendor-neutral quality contract for AI coding agents: it pins down **what** to build before work starts and **proves** it works at the end.
 
@@ -39,13 +39,13 @@ Python 3.10 or newer, no third-party packages, no specific CLI. No Python yet? I
 macOS and Linux:
 
 ```bash
-curl -fsSL https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py | python3 -
+curl -fsSL https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py | python3 -
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py -OutFile install.py; py install.py
+irm https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py -OutFile install.py; py install.py
 ```
 
 The installer works in four numbered steps: it downloads and verifies the release, detects your agent CLIs, shows a preview grouped by directory (`--verbose` lists every file), and only after you confirm applies and checks the result:
@@ -59,7 +59,7 @@ To update, run the same command again: it reuses your previous choices.
 To uninstall, add `--uninstall` (`py install.py --uninstall` on Windows). It shows the same preview, asks first, removes only what it installed, and keeps your own text, files you changed, and backups:
 
 ```bash
-curl -fsSL https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py | python3 - --uninstall
+curl -fsSL https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py | python3 - --uninstall
 ```
 
 Flags, project scope, uninstall details, and installing from a clone: [docs/installation.md](docs/installation.md).

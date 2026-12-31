@@ -6,7 +6,7 @@ Only the latest release is supported. The installer always installs the latest r
 
 ## Reporting a vulnerability
 
-Report privately through [GitHub private vulnerability reporting](https://github.com/gustavodembicki/ai-quality-knowledge/security/advisories/new). Do not open a public issue for a vulnerability.
+Report privately through [GitHub private vulnerability reporting](https://github.com/gustavodembicki/ai-intent-to-proof/security/advisories/new). Do not open a public issue for a vulnerability.
 
 Include the affected file or release, the steps to reproduce, and the impact. You will get an acknowledgement as soon as the maintainer can review it, and credit in the advisory unless you prefer otherwise.
 

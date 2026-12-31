@@ -68,7 +68,7 @@ The version follows `MAJOR.MINOR.PATCH`. The first release is `1.0.0`. Label the
 | `release:minor` | Features and quality improvements | `1.4.2` → `1.5.0` |
 | `release:patch` | Fixes | `1.4.2` → `1.4.3` |
 
-The release holds `ai-quality-knowledge-<version>.zip` (built deterministically: the same source gives the same bytes), `install.py` stamped with that version and the zip's SHA-256, and `SHA256SUMS`. The `install.py` at the repository root is the unstamped template and refuses to run. To build locally:
+The release holds `ai-intent-to-proof-<version>.zip` (built deterministically: the same source gives the same bytes), `install.py` stamped with that version and the zip's SHA-256, and `SHA256SUMS`. The `install.py` at the repository root is the unstamped template and refuses to run. To build locally:
 
 ```bash
 python3 scripts/release.py build --version 1.0.0 --output dist

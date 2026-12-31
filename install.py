@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Install or update AI Quality Knowledge from a release, without git.
+"""Install or update AI Intent to Proof from a release, without git.
 
 macOS and Linux:
-    curl -fsSL https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py | python3 -
+    curl -fsSL https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py | python3 -
 
 Windows (PowerShell):
-    irm https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py -OutFile install.py; py install.py
+    irm https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py -OutFile install.py; py install.py
 
 The release build stamps VERSION and ARCHIVE_SHA256 below. The installer downloads that
 release's archive, verifies its SHA-256, shows a preview, asks for confirmation, applies
@@ -33,8 +33,8 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 
 MINIMUM_PYTHON = (3, 10)
-REPOSITORY = "gustavodembicki/ai-quality-knowledge"
-PACKAGE_NAME = "ai-quality-knowledge"
+REPOSITORY = "gustavodembicki/ai-intent-to-proof"
+PACKAGE_NAME = "ai-intent-to-proof"
 VERSION = None  # Stamped by scripts/release.py.
 ARCHIVE_SHA256 = None  # Stamped by scripts/release.py.
 RECORD_NAME = "install.json"
@@ -446,7 +446,7 @@ def choose_with_wizard(core, terminal, detected, record, report):
 
 def parse_arguments(argv=None):
     parser = argparse.ArgumentParser(
-        description="Install or update AI Quality Knowledge from a release, without git."
+        description="Install or update AI Intent to Proof from a release, without git."
     )
     parser.add_argument(
         "--tool",
@@ -507,7 +507,7 @@ def run(arguments, *, environment, terminal, out, fetch=download, style=None):
     project = (arguments.project or Path.cwd()).expanduser().absolute()
     url = arguments.archive_url or archive_url(VERSION)
 
-    report.header(f"AI Quality Knowledge {VERSION}")
+    report.header(f"AI Intent to Proof {VERSION}")
     report.step("Download")
     report.field("Source", url)
     data = fetch(url)
@@ -592,7 +592,7 @@ def run(arguments, *, environment, terminal, out, fetch=download, style=None):
         core.atomic_write(record_path, record_content(VERSION, tools, arguments.scope, hooks))
         report.ok("Check passed")
         out("")
-        out(report.style.bold(f"Done. AI Quality Knowledge {VERSION} is installed."))
+        out(report.style.bold(f"Done. AI Intent to Proof {VERSION} is installed."))
         out("Next: restart your agent CLI (or reload its context) to load it.")
         return 0
 
@@ -644,7 +644,7 @@ def run_uninstall(core, arguments, report, terminal, home, project, environment)
     for backup in core.installation_backups(tools, arguments.scope, **options):
         report.field("Backup", display_path(backup, home))
     report.out("")
-    report.out(report.style.bold("Done. AI Quality Knowledge was removed."))
+    report.out(report.style.bold("Done. AI Intent to Proof was removed."))
     report.out("Next: restart your agent CLI (or reload its context) to unload it.")
     return 0
 

@@ -9,6 +9,8 @@ There is one core and one shared payload per scope. Tool adapters only make the 
 | User | `~/.ai-quality-knowledge/`, or `$AI_QUALITY_KNOWLEDGE_HOME` | `~/.ai-quality-knowledge/AGENTS.md` |
 | Project | `<project>/.ai-quality-knowledge/` | `<project>/AGENTS.md` |
 
+The project was renamed from `ai-quality-knowledge` to `ai-intent-to-proof`. Installed folders, markers, hook paths, backups, and `$AI_QUALITY_KNOWLEDGE_HOME` keep the old name on purpose, so existing installations update and uninstall without a migration.
+
 Each CLI still loads only the file it looks for, and no single global path is read by every tool. That is why thin adapters remain:
 
 | Tool | User scope | Project scope |
@@ -29,16 +31,16 @@ Each release publishes `install.py`, the pack as a zip, and `SHA256SUMS`. The in
 
 ```bash
 # Latest release (macOS and Linux)
-curl -fsSL https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py | python3 -
+curl -fsSL https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py | python3 -
 
 # A specific release
-curl -fsSL https://github.com/gustavodembicki/ai-quality-knowledge/releases/download/v1.0.0/install.py | python3 -
+curl -fsSL https://github.com/gustavodembicki/ai-intent-to-proof/releases/download/v1.0.0/install.py | python3 -
 
 # Without questions, for scripts and CI
-curl -fsSL https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py | python3 - --tool claude --yes
+curl -fsSL https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py | python3 - --tool claude --yes
 ```
 
-Every release since this feature carries signed build provenance for the zip and `install.py`. To verify a downloaded file was built by this repository's release workflow: `gh attestation verify install.py --repo gustavodembicki/ai-quality-knowledge`.
+Every release since this feature carries signed build provenance for the zip and `install.py`. To verify a downloaded file was built by this repository's release workflow: `gh attestation verify install.py --repo gustavodembicki/ai-intent-to-proof`. Releases up to 2.0.7 were signed before the rename: verify them with `--repo gustavodembicki/ai-quality-knowledge`.
 
 On Windows, download and run it: `irm <url> -OutFile install.py; py install.py` (use `python` if the `py` launcher is not installed). To read before running, download the file, inspect it, and run `python3 install.py`; compare it with the release's `SHA256SUMS` if you like.
 
@@ -67,10 +69,10 @@ How it behaves:
 
 ```bash
 # macOS and Linux
-curl -fsSL https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py | python3 - --uninstall
+curl -fsSL https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py | python3 - --uninstall
 
 # Project scope
-curl -fsSL https://github.com/gustavodembicki/ai-quality-knowledge/releases/latest/download/install.py | python3 - --uninstall --scope project
+curl -fsSL https://github.com/gustavodembicki/ai-intent-to-proof/releases/latest/download/install.py | python3 - --uninstall --scope project
 ```
 
 On Windows: `py install.py --uninstall`. From a clone: `python3 scripts/apply_knowledge.py --uninstall` (add `--dry-run` to preview).

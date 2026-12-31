@@ -12,7 +12,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-PACKAGE_NAME = "ai-quality-knowledge"
+PACKAGE_NAME = "ai-intent-to-proof"
 INCLUDED_FILES = ("ACKNOWLEDGEMENTS.md", "AGENTS.md", "LICENSE", "README.md")
 INCLUDED_DIRECTORIES = ("docs", "hooks", "knowledge", "scripts", "skills")
 IGNORED_SUFFIXES = frozenset({".pyc", ".pyo"})
