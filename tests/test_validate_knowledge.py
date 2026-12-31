@@ -296,6 +296,26 @@ class KnowledgeContractTests(unittest.TestCase):
         self.assertIn("Passing tests do not replace it", proof)
         self.assertIn("the documentation shows the capture too", proof)
 
+    def test_delivery_shows_the_change_working_before_the_table(self):
+        proof = self.section(self.read("knowledge/delivery.md"), "## Proof")
+        parts = ("**1. See it work.**", "**2. Try it yourself.**", "**3. Map every acceptance criterion**")
+
+        positions = [proof.index(part) for part in parts]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("Tests are the regression check, not the demonstration", proof)
+        self.assertIn("never invent output", proof)
+
+    def test_every_phase_asks_for_the_demo(self):
+        delivery = next(line for line in self.router.splitlines() if line.startswith("3. **Delivery**"))
+
+        self.assertIn("a demo of each main behavior", delivery)
+        self.assertNotIn("only for high-risk", delivery)
+        self.assertIn("name the demo the human will see", self.read("knowledge/intake.md"))
+        cycle = self.section(self.read("knowledge/loop.md"), "## Cycle")
+        self.assertIn("Before the first edit, run the contract's demos", cycle)
+        self.assertIn("Run the demos again on the final code", cycle)
+        self.assertIn("The demos from `delivery.md`", self.section(self.read("knowledge/github.md"), "## Pull request report"))
+
     def test_pull_request_report_shows_captures_outside_details(self):
         report = self.section(self.read("knowledge/github.md"), "## Pull request report")
 

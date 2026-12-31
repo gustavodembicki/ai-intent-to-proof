@@ -6,8 +6,8 @@ Turn the approved contract into a working, verified change without human interve
 
 ## Cycle
 
-1. **Implement** the smallest complete change toward the contract. For a behavior change, write the proving test first and observe it fail for the expected reason; a setup error or an immediate pass is not a valid failing state.
-2. **Verify** by running every proof in the contract plus the regression checks that cover the affected code (existing tests, lint, type checks, build, as the project requires). Record the commands and the observed results.
+1. **Implement** the smallest complete change toward the contract. Before the first edit, run the contract's demos on the current code and keep the output or screenshot: it is the "before" of the delivery. For a behavior change, write the proving test first and observe it fail for the expected reason; a setup error or an immediate pass is not a valid failing state.
+2. **Verify** by running every proof in the contract plus the regression checks that cover the affected code (existing tests, lint, type checks, build, as the project requires). Run the demos again on the final code, after the last edit. Record the commands and the observed results.
 3. **Review** the full diff against the contract, not against memory of what was intended. This step always runs, even when every proof passes and however small the diff: passing tests do not show the change is right, and a small change is no reason to skip it. Use a fresh context or a separate reviewer when the harness allows; otherwise reread the contract and the diff from scratch. When the `quality-review` skill is installed, review through it: its profile's `fix_threshold` replaces BLOCKER and HIGH below, and each finding it must fix carries a reproduction. Otherwise classify findings:
    - **BLOCKER:** likely security breach, data loss, or unsafe release.
    - **HIGH:** likely correctness failure or significant regression.

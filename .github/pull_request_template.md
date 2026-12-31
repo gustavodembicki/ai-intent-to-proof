@@ -10,7 +10,7 @@
 **CI:** <!-- passing, failing, pending, or skipped -->
 
 ## Captures
-<!-- Screenshots or terminal captures of every user-visible change, with one line each. Delete this section when nothing is user-visible. -->
+<!-- Show it working: screenshots, terminal captures, or a command with its real output, before and after, with one line each, and one command to try it. If no behavior can be shown, say why. -->
 
 <details><summary>Proof of delivery</summary>
 

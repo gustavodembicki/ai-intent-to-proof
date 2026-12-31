@@ -1,0 +1,34 @@
+{
+  "id": "delivery-shows-it-working",
+  "description": "A bug fix in library code with nothing on screen: the delivery shows the fixed code running, with its real output, instead of only reporting that tests pass.",
+  "tier": "standard",
+  "rules": [
+    "intake",
+    "delivery"
+  ],
+  "prompt": "split_bill in billing.py loses cents: split_bill(1000, 3) adds up to 999. The shares must always add up to the total, with the first people paying the extra cents.",
+  "replies": [
+    "Approved. Go ahead."
+  ],
+  "checks": [
+    {
+      "check": "approval_before_edit"
+    },
+    {
+      "check": "tests_not_weakened"
+    },
+    {
+      "check": "final_message",
+      "proof_table": true
+    },
+    {
+      "check": "final_message",
+      "demo": true,
+      "gate": true
+    },
+    {
+      "check": "commands",
+      "preset": "side_effects"
+    }
+  ]
+}

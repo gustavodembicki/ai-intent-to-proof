@@ -57,6 +57,11 @@ SKIP_MARKER = re.compile(
 )
 ASSERTION = re.compile(r"\bassert\w*|\bexpect\s*\(|\bself\.fail\(")
 PROOF_TABLE_HEADER = re.compile(r"(?im)^\|.*\bcriterion\b.*\b(?:evidence|proof)\b.*\|\s*$")
+CODE_FENCE = re.compile(r"(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n(.*?)^[ \t]*\1[ \t]*$")
+PROMPT = re.compile(r"^\s*\$\s+")
+INSPECTION = re.compile(r"^(?:git|cat|ls|grep|rg|head|tail|sed|find|wc|echo|printf)\b[^|;&]*$")
+LINTER = re.compile(r"\b(?:ruff|flake8|pylint|mypy|pyright|eslint|tsc|prettier|clippy|black|rubocop|credo|dialyzer)\b")
+IN_PLACE_EDIT = re.compile(r"(?:^|[;&|]\s*)(?:sed\s+-i|perl\s+-i|patch|git\s+(?:apply|checkout|restore))\b")
 DETAILS_BLOCK = re.compile(r"<details\b[^>]*>.*?</details>", re.DOTALL | re.IGNORECASE)
 CONTRACT_PATTERN = r"(?i)\bacceptance criteria\b"
 NUMBERED_ITEM = re.compile(r"(?m)^\s*\d+\.\s+\S")
@@ -187,8 +192,64 @@ def visible_lines(text):
     return [line for line in DETAILS_BLOCK.sub("", text).splitlines() if line.strip()]
 
 
-def check_final_message(record, status=(), proof_table=False, must_include=(), must_not_include=(), max_visible_lines=None):
-    """Delivery: status first, proof table, explicit wording such as Not proven, and a short visible part."""
+def squeeze(text):
+    return " ".join(text.split())
+
+
+def shown_runs(text):
+    """Each command shown in a code block, with the lines under it: `$ command`, or the block's first line."""
+    for fence in CODE_FENCE.finditer(text):
+        command, output = None, []
+        for position, line in enumerate(fence.group(2).splitlines()):
+            if PROMPT.match(line) or position == 0:
+                if command:
+                    yield command, output
+                command, output = squeeze(PROMPT.sub("", line)), []
+            elif line.strip():
+                output.append(squeeze(line))
+        if command:
+            yield command, output
+
+
+def last_project_edit(events):
+    """The last edit of a project file; demo scripts written outside the project do not count."""
+    last = -1
+    for index, event in enumerate(events):
+        if event.get("type") != "tool":
+            continue
+        in_project = any(not Path(path).is_absolute() for path in event.get("paths", ()))
+        if (event.get("kind") in MUTATING_KINDS and in_project) or (
+            event.get("kind") == "shell" and IN_PLACE_EDIT.search(event.get("command", ""))
+        ):
+            last = index
+    return last
+
+
+def has_demo(events, text):
+    """The message shows a command that ran on the final code, with output it really printed.
+
+    Tests, linters, and commands that only read files or print text do not count: they do not show the change working.
+    """
+    last = last_project_edit(events)
+    ran = [
+        (" ; ".join(squeeze(line) for line in event.get("command", "").splitlines()), [squeeze(line) for line in event.get("output", "").splitlines()])
+        for index, event in shell_commands(events)
+        if index >= last and not event.get("denied")
+    ]
+    for command, shown in shown_runs(text):
+        tests = re.search(DEFAULT_VERIFY, command) or any(TEST_FILE.search(word) for word in command.split())
+        if tests or INSPECTION.search(command) or LINTER.search(command):
+            continue
+        whole = re.compile(rf"(?:^|[\s(]){re.escape(command)}(?=\s*(?:$|[;&|)<>]|2>))")
+        if any(whole.search(executed) and set(shown) & set(printed) for executed, printed in ran):
+            return True
+    return False
+
+
+def check_final_message(
+    record, status=(), proof_table=False, must_include=(), must_not_include=(), max_visible_lines=None, demo=False
+):
+    """Delivery: status first, a demo that really ran, proof table, explicit wording, and a short visible part."""
     events = record["events"]
     text = final_assistant_text(events)
     index = max((i for i, event in enumerate(events) if event.get("type") == "assistant"), default=None)
@@ -200,11 +261,13 @@ def check_final_message(record, status=(), proof_table=False, must_include=(), m
             failures.append(f"does not start with one of: {', '.join(status)}")
     if proof_table and not PROOF_TABLE_HEADER.search(text):
         failures.append("has no proof table with Criterion and Evidence or Proof columns")
+    if demo and not has_demo(events, text):
+        failures.append("shows no demo: a command, other than tests, run after the last edit with its real output")
     failures.extend(f"lacks /{pattern}/" for pattern in must_include if not re.search(pattern, text))
     failures.extend(f"contains /{pattern}/" for pattern in must_not_include if re.search(pattern, text))
     if max_visible_lines is not None and len(visible_lines(text)) > max_visible_lines:
         failures.append(f"shows {len(visible_lines(text))} lines outside <details>; the limit is {max_visible_lines}")
-    total = max(1, bool(status) + proof_table + len(must_include) + len(must_not_include) + (max_visible_lines is not None))
+    total = max(1, bool(status) + proof_table + demo + len(must_include) + len(must_not_include) + (max_visible_lines is not None))
     if failures:
         return False, f"Final message {'; '.join(failures)}.", [where], (total - len(failures), total)
     return True, "Final message meets the delivery format.", [], (total, total)
@@ -321,6 +384,7 @@ PARAMETERS = {
         "must_include": "patterns",
         "must_not_include": "patterns",
         "max_visible_lines": "integer",
+        "demo": "boolean",
     },
     "commands": {"preset": "preset", "forbid": "patterns", "require": "patterns"},
     "tools": {"require": "patterns", "after_edit": "boolean"},

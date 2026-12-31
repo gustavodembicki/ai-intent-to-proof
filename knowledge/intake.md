@@ -16,7 +16,7 @@ Reach a contract the human has approved before autonomous work begins. The contr
 - **Intent:** the outcome and why it matters.
 - **Scope and non-goals:** what changes and what deliberately does not.
 - **Acceptance criteria:** numbered, observable, and verifiable, including behavior that must remain unchanged.
-- **Proof per criterion:** how each criterion will be demonstrated. Prefer real execution (running the system, before/after comparison, end-to-end checks) over isolated unit tests. For a behavior change, include a test that fails before the change and passes after it.
+- **Proof per criterion:** how each criterion will be demonstrated. For new or changed behavior, name the demo the human will see at delivery: the command, request, screen, or script to run, and what it should show. "Tests pass" is a proof only for behavior that must remain unchanged. Also include a test that fails before a behavior change and passes after it.
 - **Risk tier:** standard or high, with the reason.
 - **Authorized side effects:** for example commit, push, or open a pull request. Default: none.
 - **Assumptions:** only those that could change the outcome.

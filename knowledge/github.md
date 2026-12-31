@@ -34,7 +34,7 @@ The reviewer must grasp the change, its impact, and its proof status without exp
     **CI:** passing, failing, pending, or skipped.
 
     ## Captures
-    Screenshots or terminal captures of every user-visible change, executed in this session, with one line each on what it shows. Omit when nothing is user-visible.
+    The demos from `delivery.md`, executed in this session: screenshots, terminal captures, or a command with its real output, before and after, with one line each on what it shows, and one command to try it. Omit only when no behavior can be shown, and say why.
 
     ## Architecture
     ### Before

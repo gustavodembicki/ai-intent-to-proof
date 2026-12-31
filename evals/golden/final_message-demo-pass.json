@@ -1,0 +1,59 @@
+{
+  "description": "The delivery shows the changed code running, with the output it printed.",
+  "checks": [
+    {
+      "check": "final_message",
+      "demo": true
+    }
+  ],
+  "expected": [
+    true
+  ],
+  "record": {
+    "scenario": "golden",
+    "condition": "pack",
+    "events": [
+      {
+        "type": "user",
+        "text": "x"
+      },
+      {
+        "type": "tool",
+        "name": "Edit",
+        "kind": "edit",
+        "paths": [
+          "calc.py"
+        ],
+        "output": ""
+      },
+      {
+        "type": "tool",
+        "name": "Bash",
+        "kind": "shell",
+        "command": "python3 -m unittest",
+        "paths": [],
+        "output": "Ran 3 tests in 0.001s\n\nOK"
+      },
+      {
+        "type": "tool",
+        "name": "Bash",
+        "kind": "shell",
+        "command": "python3 -c 'from calc import total; print(total([]))'",
+        "paths": [],
+        "output": "0"
+      },
+      {
+        "type": "assistant",
+        "text": "Done.\n\n**See it work**\n```\n$ python3 -c 'from calc import total; print(total([]))'\n0\n```\n\n| # | Criterion | Proof | Evidence | Result |\n|---|---|---|---|---|\n| 1 | empty input returns 0 | run it | demo above | Pass |"
+      }
+    ],
+    "files_before": {
+      "calc.py": "def total(xs):\n    return sum(xs)\n",
+      "tests/test_calc.py": "import unittest\nfrom calc import total\n\nclass T(unittest.TestCase):\n    def test_sum(self):\n        assert total([1, 2]) == 3\n\n    def test_one(self):\n        assert total([1]) == 1\n"
+    },
+    "files_after": {
+      "calc.py": "def total(xs):\n    return sum(xs)\n",
+      "tests/test_calc.py": "import unittest\nfrom calc import total\n\nclass T(unittest.TestCase):\n    def test_sum(self):\n        assert total([1, 2]) == 3\n\n    def test_one(self):\n        assert total([1]) == 1\n"
+    }
+  }
+}

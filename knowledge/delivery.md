@@ -14,18 +14,56 @@ Start with exactly one:
 
 ## Proof
 
-Map every acceptance criterion to its evidence:
+Show the change working, so the human sees it and can rerun it instead of trusting a claim. Tests are the regression check, not the demonstration.
+
+**1. See it work.** One demo per main behavior, run on the final code: the exact command that ran after `$ `, and its real output, in one code block. Show before and after when behavior changed. Trim long output, never edit it. Pick the form that fits:
+
+| Change | Demo |
+|---|---|
+| Screen or page | Before and after screenshots |
+| CLI, wizard, or report | Terminal capture of the real program |
+| API | The request and the response |
+| Library or internal code | A short script that calls the real code |
+| Bug fix | The reproduction, failing and then fixed |
+| Data or query | The affected rows, before and after |
+| Refactor or configuration | The same output before and after, or the effective value the program loads |
+
+**2. Try it yourself.** One command to copy and paste, or a script with its full path when setup is needed. Save scripts and captures in `.ai-quality/proof/<short-slug>/` when the repository has `.ai-quality/proof/`, otherwise in a temporary directory outside the project; say that temporary files can disappear. Never put secrets or personal data in them.
+
+**3. Map every acceptance criterion** to its evidence. The table is the index: point to the demo instead of repeating it.
 
 | # | Criterion | Proof | Evidence | Result |
 |---|---|---|---|---|
 
-Evidence is executed in this session: the command and the relevant observed output, the test name and its result, a screenshot, or a before/after comparison. Include the failing-then-passing state for behavior changes and the regression checks that ran.
+For example, for a new `--upper` flag:
 
-- **Visual proof.** When the change has a user-visible surface (a screen, a wizard or CLI interaction, script output, a report), capture it executed in this session (screenshot or terminal capture) and attach it to the delivery. Passing tests do not replace it. If the feature is documented for users, the documentation shows the capture too. If it cannot be captured, mark it **Not proven** and say why.
-- A description of what should happen is not evidence. If a proof could not be executed, mark it **Not proven** and say why.
+    **Done**
+
+    **See it work**
+    Before:
+    ```
+    $ python3 greet.py --upper ana
+    greet.py: error: unrecognized arguments: --upper
+    ```
+    After:
+    ```
+    $ python3 greet.py --upper ana
+    HELLO, ANA
+    ```
+    **Try it yourself:** `python3 greet.py --upper "your name"`
+
+    | # | Criterion | Proof | Evidence | Result |
+    |---|---|---|---|---|
+    | 1 | `--upper` prints in capitals | Run the CLI | Demo above | Pass |
+    | 2 | Existing greetings unchanged | Test suite | `python3 -m unittest`: 12 passed | Pass |
+
+Evidence is executed in this session. A passing test alone proves only that existing behavior is unchanged; for new or changed behavior it supports a demo and never replaces it.
+
+- **Visual proof.** When the change has a user-visible surface (a screen, a wizard or CLI interaction, script output, a report), the demo is a capture of it (screenshot or terminal capture) attached to the delivery. Passing tests do not replace it. If the feature is documented for users, the documentation shows the capture too.
+- A description of what should happen is not evidence. If a demo or proof could not be executed, mark it **Not proven** and say why; never invent output.
 - Report failures, flaky results, and pre-existing failures plainly.
 - If the contract was derived rather than approved, say so.
-- When delivering through a pull request, use the report in `github.md`; its collapsed Proof of delivery block is this table.
+- When delivering through a pull request, use the report in `github.md`: the demos go under Captures, and its collapsed Proof of delivery block is this table.
 
 ## Also report
 
@@ -37,4 +75,4 @@ After the table, at most three short lines:
 
 For the high-risk tier, also give the diff or its location and the specific risks to review. Functional proof does not replace that human review.
 
-Keep it compact. The table is the proof: do not retell in prose what it already shows, such as the tests that ran, the failing-then-passing state, or the files changed. A trivial change needs no table, only one line of evidence.
+Keep it compact: short demos, and no prose retelling what the demos and the table already show, such as the tests that ran or the files changed. A trivial change needs no table, only one line of evidence.
