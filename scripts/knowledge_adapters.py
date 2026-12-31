@@ -386,7 +386,7 @@ def split_managed_block(content):
     begin_count = content.count(BEGIN_MARKER)
     end_count = content.count(END_MARKER)
     if begin_count != end_count or begin_count > 1:
-        raise MigrationError("Instruction file has malformed AI quality knowledge markers")
+        raise MigrationError("Instruction file has malformed AI Intent to Proof markers")
     if begin_count == 0:
         return None
     begin = content.index(BEGIN_MARKER)

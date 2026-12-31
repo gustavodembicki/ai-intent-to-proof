@@ -143,7 +143,7 @@ class InstallerTests(unittest.TestCase):
 
     def archive_url(self, release="v1"):
         version = "1.0.0" if release == "v1" else "1.0.1"
-        return f"{self.base_url}/{release}/ai-quality-knowledge-{version}.zip"
+        return f"{self.base_url}/{release}/ai-intent-to-proof-{version}.zip"
 
     def run_installer(self, *argv, release="v1", terminal=None, installer=None, url=None):
         installer = installer or self.installer(release)
@@ -156,7 +156,7 @@ class InstallerTests(unittest.TestCase):
         source = self.root / f"check-{release}"
         if not source.exists():
             installer = self.installer(release)
-            data = (self.served / release / f"ai-quality-knowledge-{installer.VERSION}.zip").read_bytes()
+            data = (self.served / release / f"ai-intent-to-proof-{installer.VERSION}.zip").read_bytes()
             source = installer.extract_archive(data, source, installer.VERSION)
         else:
             source = next(source.iterdir())
@@ -177,7 +177,7 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertTrue((self.home / ".claude" / "CLAUDE.md").is_file())
         self.assertIn("  ✓ Check passed", self.output)
-        self.assertIn("Done. AI Quality Knowledge 1.0.0 is installed.", self.output)
+        self.assertIn("Done. AI Intent to Proof 1.0.0 is installed.", self.output)
 
     def test_output_is_grouped_into_numbered_steps(self):
         self.assertEqual(self.run_installer("--tool", "codex,claude", "--yes"), 0)
@@ -293,7 +293,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(steps, ["[1/4] Download", "[2/4] Tools", "[3/4] Preview", "[4/4] Remove and check"])
         self.assertIn("  Tools      all", self.output)
         self.assertIn("  ✓ Nothing left to remove", self.output)
-        self.assertIn("Done. AI Quality Knowledge was removed.", self.output)
+        self.assertIn("Done. AI Intent to Proof was removed.", self.output)
         self.assertEqual({path for path, content in tree(self.home).items() if content is not None}, set())
 
     def test_uninstall_keeps_changed_files_and_names_backups(self):
@@ -428,8 +428,8 @@ class InstallerTests(unittest.TestCase):
     def test_path_traversal_archive_writes_nothing(self):
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as archive:
-            archive.writestr("ai-quality-knowledge-1.0.0/AGENTS.md", "router")
-            archive.writestr("ai-quality-knowledge-1.0.0/../../escaped.txt", "escaped")
+            archive.writestr("ai-intent-to-proof-1.0.0/AGENTS.md", "router")
+            archive.writestr("ai-intent-to-proof-1.0.0/../../escaped.txt", "escaped")
         data = buffer.getvalue()
         installer = self.installer()
         installer.ARCHIVE_SHA256 = hashlib.sha256(data).hexdigest()
@@ -441,7 +441,7 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse((self.root / "escaped.txt").exists())
 
     def test_truncated_archive_writes_nothing(self):
-        data = (self.served / "v1" / "ai-quality-knowledge-1.0.0.zip").read_bytes()
+        data = (self.served / "v1" / "ai-intent-to-proof-1.0.0.zip").read_bytes()
         data = data[: len(data) // 2]
         installer = self.installer()
         installer.ARCHIVE_SHA256 = hashlib.sha256(data).hexdigest()
@@ -490,7 +490,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_detects_tools_by_config_directory_or_command(self):
         installer = self.installer()
-        data = (self.served / "v1" / "ai-quality-knowledge-1.0.0.zip").read_bytes()
+        data = (self.served / "v1" / "ai-intent-to-proof-1.0.0.zip").read_bytes()
         source = installer.extract_archive(data, self.root / "extracted", "1.0.0")
         core = installer.load_core(source)
 
@@ -533,7 +533,7 @@ class InstallerProcessTests(unittest.TestCase):
         self.temporary_directory.cleanup()
 
     def arguments(self):
-        url = f"{self.base_url}/v1/ai-quality-knowledge-1.0.0.zip"
+        url = f"{self.base_url}/v1/ai-intent-to-proof-1.0.0.zip"
         return ["--tool", "all", "--yes", "--home", str(self.home), "--archive-url", url]
 
     def test_downloaded_file_run(self):

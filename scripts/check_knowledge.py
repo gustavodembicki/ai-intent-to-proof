@@ -14,7 +14,7 @@ from knowledge_adapters import (
 
 def parse_arguments(argv=None):
     parser = argparse.ArgumentParser(
-        description="Check installed AI quality knowledge adapters for missing or drifted content."
+        description="Check installed AI Intent to Proof adapters for missing or drifted content."
     )
     add_selection_arguments(parser, "Check")
     return parser.parse_args(argv)

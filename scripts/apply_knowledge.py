@@ -17,7 +17,7 @@ from knowledge_adapters import (
 
 def parse_arguments(argv=None):
     parser = argparse.ArgumentParser(
-        description="Apply the neutral AI quality knowledge pack to any agent: a generic core plus thin adapters for known CLIs."
+        description="Apply the AI Intent to Proof pack to any agent: a generic core plus thin adapters for known CLIs."
     )
     add_selection_arguments(parser, "Apply to")
     parser.add_argument("--dry-run", action="store_true")

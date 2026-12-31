@@ -69,9 +69,9 @@ class BuildReleaseTests(unittest.TestCase):
         archive, _, _ = self.build("dist")
         with zipfile.ZipFile(archive) as opened:
             names = opened.namelist()
-        self.assertTrue(all(name.startswith("ai-quality-knowledge-1.2.3/") for name in names))
+        self.assertTrue(all(name.startswith("ai-intent-to-proof-1.2.3/") for name in names))
         for required in ("AGENTS.md", "ACKNOWLEDGEMENTS.md", "LICENSE", "hooks/delivery_gate.py", "knowledge/intake.md", "scripts/knowledge_adapters.py", "skills/README.md"):
-            self.assertIn(f"ai-quality-knowledge-1.2.3/{required}", names)
+            self.assertIn(f"ai-intent-to-proof-1.2.3/{required}", names)
         self.assertFalse(any("__pycache__" in name or name.endswith(".pyc") for name in names))
         self.assertFalse(any("/tests/" in name or name.endswith("/install.py") for name in names))
 
