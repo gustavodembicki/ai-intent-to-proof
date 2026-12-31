@@ -296,29 +296,70 @@ class KnowledgeContractTests(unittest.TestCase):
         self.assertIn("Passing tests do not replace it", proof)
         self.assertIn("the documentation shows the capture too", proof)
 
+    def test_delivery_shows_the_change_working_before_the_table(self):
+        proof = self.section(self.read("knowledge/delivery.md"), "## Proof")
+        parts = ("**1. See it work.**", "**2. Try it yourself.**", "**3. Map every acceptance criterion**")
+
+        positions = [proof.index(part) for part in parts]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("Tests are the regression check, not the demonstration", proof)
+        self.assertIn("never invent output", proof)
+
+    def test_every_phase_asks_for_the_demo(self):
+        delivery = next(line for line in self.router.splitlines() if line.startswith("3. **Delivery**"))
+
+        self.assertIn("a demo of each main behavior", delivery)
+        self.assertNotIn("only for high-risk", delivery)
+        self.assertIn("name the demo the human will see", self.read("knowledge/intake.md"))
+        cycle = self.section(self.read("knowledge/loop.md"), "## Cycle")
+        self.assertIn("Before the first edit, run the contract's demos", cycle)
+        self.assertIn("Run the demos again on the final code", cycle)
+        self.assertIn("the demos from `delivery.md`", self.section(self.read("knowledge/github.md"), "## Pull request report"))
+
+    def test_pull_request_tells_the_reviewer_how_to_validate_it(self):
+        report = self.section(self.read("knowledge/github.md"), "## Pull request report")
+
+        self.assertIn("**Good:**", report)
+        self.assertIn("**Bad:**", report)
+        self.assertIn("Run the validation steps exactly as written before publishing them", report)
+        self.assertIn('"Run the tests" is not a validation step on its own', report)
+        template = self.read(".github/pull_request_template.md")
+        for heading in ("## What changes for you", "## How to validate it", "## Impact and risks", "## How it was checked"):
+            self.assertIn(heading, template)
+
     def test_pull_request_report_shows_captures_outside_details(self):
         report = self.section(self.read("knowledge/github.md"), "## Pull request report")
 
-        self.assertIn("    ## Captures", report)
-        self.assertLess(report.index("    ## Captures"), report.index("    <details><summary>Proof of delivery</summary>"))
-        self.assertIn("Never put captures inside `<details>`", report)
+        first_details = report.index("    <details>")
+        for heading in ("## What changes for you", "## How to validate it", "## How it was checked"):
+            self.assertLess(report.index(f"    {heading}"), first_details)
+        self.assertIn("the demos from `delivery.md`", report)
+        self.assertIn("Never put the demos, the validation steps, what was checked", report)
 
     def test_pull_request_report_is_compact_with_visible_risks_and_collapsed_detail(self):
         github = self.read("knowledge/github.md")
         report = self.section(github, "## Pull request report")
-        headings = ("## Summary", "## Impact", "## Architecture")
+        headings = (
+            "## What changes for you",
+            "## How to validate it",
+            "## Where to look in the diff",
+            "## Impact and risks",
+            "## Architecture",
+            "## How it was checked",
+        )
 
         positions = [report.index(f"    {heading}") for heading in headings]
         self.assertEqual(positions, sorted(positions))
-        self.assertLess(positions[-1], report.index("    <details><summary>Proof of delivery</summary>"))
+        self.assertLess(positions[-1], report.index("    <details>"))
         self.assertIn("**Not verified / risks:**", report)
         self.assertIn("**CI:**", report)
-        self.assertIn("Never put risks, unverified items, failures, or CI status inside `<details>`", report)
+        self.assertIn("risks, unverified items, failures, or CI status inside `<details>`", report)
         self.assertIn("only when components, flows, boundaries, or data", report)
         self.assertIn("    ### Before", report)
         self.assertIn("    ### After", report)
         self.assertIn("```mermaid", report)
-        self.assertIn("proof table from `delivery.md`", report)
+        self.assertNotIn("Proof of delivery", github)
+        self.assertIn("one line per acceptance criterion", report)
         self.assertIn("repository's own template takes precedence", report)
         self.assertIn("projected monthly cost", report)
         self.assertIn("`github.md`", self.section(self.read("knowledge/delivery.md"), "## Proof"))

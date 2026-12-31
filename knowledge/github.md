@@ -23,18 +23,23 @@
 
 Use this structure for every pull request description. When the repository's own template takes precedence, place the same content under its headings rather than dropping any of it.
 
-The reviewer must grasp the change, its impact, and its proof status without expanding anything. Everything else goes inside `<details>` blocks, opened only on demand.
+Write it for a person who has not seen the work: they must understand what changes for them, see it working, and be able to validate it themselves, without expanding anything.
 
-    ## Summary
-    One to three lines: what was wrong or missing and what changed. Link the issue or contract intent.
+    ## What changes for you
+    One to three lines in plain words: what was wrong or missing and what is different now. Link the issue or contract intent.
+    Then the demos from `delivery.md`, executed in this session, before and after: screenshots, terminal captures, or a command with its real output.
 
-    ## Impact
+    ## How to validate it
+    Numbered steps from a clean checkout: commands to copy and paste, and what to do or open.
+    **Good:** what the reviewer should see. **Bad:** what means it does not work, so do not merge.
+
+    ## Where to look in the diff
+    The one or two files that hold the change, and what the rest is. For high-risk changes, the lines to read closely.
+
+    ## Impact and risks
     One line per material effect on behavior, compatibility, data, performance, or security; or "None" with the reason. Include the projected monthly cost when the change adds recurring cloud usage.
-    **Not verified / risks:** what was not proven, residual risks, and for high-risk changes where in the diff to look; or "None".
+    **Not verified / risks:** what was not proven and residual risks; or "None".
     **CI:** passing, failing, pending, or skipped.
-
-    ## Captures
-    Screenshots or terminal captures of every user-visible change, executed in this session, with one line each on what it shows. Omit when nothing is user-visible.
 
     ## Architecture
     ### Before
@@ -48,11 +53,8 @@ The reviewer must grasp the change, its impact, and its proof status without exp
       ...
     ```
 
-    <details><summary>Proof of delivery</summary>
-
-    The proof table from `delivery.md`: each acceptance criterion with its executed evidence and result, plus regression checks.
-
-    </details>
+    ## How it was checked
+    A short list, one line per acceptance criterion: what was run and what it showed, including failures and regression checks.
 
     <details><summary>Rationale and alternatives</summary>
 
@@ -66,7 +68,8 @@ The reviewer must grasp the change, its impact, and its proof status without exp
 
     </details>
 
-- Never put risks, unverified items, failures, or CI status inside `<details>`; concision must not hide them.
-- Never put captures inside `<details>`: they are the reviewer's first proof that the change works.
+- Run the validation steps exactly as written before publishing them. If one cannot be run here, say so next to it. Name any step that costs money or touches real data.
+- "Run the tests" is not a validation step on its own: CI already does that. When no behavior can be shown, say why and give the closest check a person can make.
+- Never put the demos, the validation steps, what was checked, risks, unverified items, failures, or CI status inside `<details>`; concision must not hide them.
 - Include the Architecture section only when components, flows, boundaries, or data ownership change. Draw the same scope before and after so the two diagrams compare directly, and keep them small. Omit the section otherwise; never add a diagram for its own sake.
-- Keep the visible part short; move detail into `<details>` rather than deleting it. Never claim a result in the report that did not happen.
+- Keep it short: trim the demos and drop empty optional sections. Never claim a result in the report that did not happen.

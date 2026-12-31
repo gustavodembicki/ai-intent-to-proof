@@ -8,7 +8,7 @@ Works with Codex, Claude Code, Devin CLI, pi, Gemini CLI, OpenCode, and any agen
 
 1. **Intake**: the agent investigates and drafts a contract (scope, acceptance criteria, how each is proven) for the human to approve.
 2. **Autonomous loop**: the agent implements, verifies, and reviews for at most 3 cycles, and stops to ask if the contract proves wrong.
-3. **Delivery**: every acceptance criterion is mapped to executed proof; anything unproven is reported as such.
+3. **Delivery**: the agent shows the change working (commands with their real output, or screenshots, before and after), gives you a command to try it, and maps every acceptance criterion to executed proof; anything unproven is reported as such.
 
 ## Non-goals
 
