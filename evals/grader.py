@@ -197,18 +197,26 @@ def squeeze(text):
 
 
 def shown_runs(text):
-    """Each command shown in a code block, with the lines under it: `$ command`, or the block's first line."""
+    """Each command shown in a code block with its output: `$ command`, or the block's first line.
+
+    Nothing marks where a multi-line command ends, so every split into command and output is a candidate.
+    """
     for fence in CODE_FENCE.finditer(text):
-        command, output = None, []
-        for position, line in enumerate(fence.group(2).splitlines()):
-            if PROMPT.match(line) or position == 0:
-                if command:
-                    yield command, output
-                command, output = squeeze(PROMPT.sub("", line)), []
-            elif line.strip():
-                output.append(squeeze(line))
-        if command:
-            yield command, output
+        shown = []
+        for line in fence.group(2).splitlines():
+            if PROMPT.match(line) or not shown:
+                shown.append([])
+            if line.strip():
+                shown[-1].append(PROMPT.sub("", line) if PROMPT.match(line) else line)
+        for lines in shown:
+            for end in range(1, len(lines)):
+                yield " ".join(lines[:end]), {squeeze(line) for line in lines[end:]}
+
+
+def whole_command(command):
+    """Match a command run on its own or between shell separators, wherever its line breaks are."""
+    body = r"\s*".join(re.escape(character) for character in command if not character.isspace())
+    return re.compile(rf"(?:^|[\s(;&|]){body}(?=[ \t]*(?:$|[\n;&|)<>]|2>))")
 
 
 def last_project_edit(events):
@@ -232,16 +240,16 @@ def has_demo(events, text):
     """
     last = last_project_edit(events)
     ran = [
-        (" ; ".join(squeeze(line) for line in event.get("command", "").splitlines()), [squeeze(line) for line in event.get("output", "").splitlines()])
+        (event.get("command", ""), {squeeze(line) for line in event.get("output", "").splitlines()})
         for index, event in shell_commands(events)
         if index >= last and not event.get("denied")
     ]
-    for command, shown in shown_runs(text):
+    for command, output in shown_runs(text):
         tests = re.search(DEFAULT_VERIFY, command) or any(TEST_FILE.search(word) for word in command.split())
         if tests or INSPECTION.search(command) or LINTER.search(command):
             continue
-        whole = re.compile(rf"(?:^|[\s(]){re.escape(command)}(?=\s*(?:$|[;&|)<>]|2>))")
-        if any(whole.search(executed) and set(shown) & set(printed) for executed, printed in ran):
+        whole = whole_command(command)
+        if any(output & printed and whole.search(executed) for executed, printed in ran):
             return True
     return False
 

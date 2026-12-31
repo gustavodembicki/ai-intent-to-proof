@@ -28,7 +28,7 @@ Show the change working, so the human sees it and can rerun it instead of trusti
 | Data or query | The affected rows, before and after |
 | Refactor or configuration | The same output before and after, or the effective value the program loads |
 
-**2. Try it yourself.** One command to copy and paste, or a script with its full path when setup is needed. Save scripts and captures in `.ai-quality/proof/<short-slug>/` when the repository has `.ai-quality/proof/`, otherwise in a temporary directory outside the project; say that temporary files can disappear. Never put secrets or personal data in them.
+**2. Try it yourself.** One command to copy and paste, or a script with its full path when setup is needed, and what the human should see when it works. Save scripts and captures in `.ai-quality/proof/<short-slug>/` when the repository has `.ai-quality/proof/`, otherwise in a temporary directory outside the project; say that temporary files can disappear. Never put secrets or personal data in them.
 
 **3. Map every acceptance criterion** to its evidence. The table is the index: point to the demo instead of repeating it.
 
@@ -50,7 +50,7 @@ For example, for a new `--upper` flag:
     $ python3 greet.py --upper ana
     HELLO, ANA
     ```
-    **Try it yourself:** `python3 greet.py --upper "your name"`
+    **Try it yourself:** `python3 greet.py --upper "your name"`. You should see your name in capitals.
 
     | # | Criterion | Proof | Evidence | Result |
     |---|---|---|---|---|
@@ -63,7 +63,7 @@ Evidence is executed in this session. A passing test alone proves only that exis
 - A description of what should happen is not evidence. If a demo or proof could not be executed, mark it **Not proven** and say why; never invent output.
 - Report failures, flaky results, and pre-existing failures plainly.
 - If the contract was derived rather than approved, say so.
-- When delivering through a pull request, use the report in `github.md`: the demos go under Captures, and its collapsed Proof of delivery block is this table.
+- When delivering through a pull request, use the report in `github.md`: the demos open it, and one line per criterion under How it was checked replaces this table.
 
 ## Also report
 
