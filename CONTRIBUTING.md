@@ -22,7 +22,7 @@ Both must pass, and CI must be green. A change to `AGENTS.md` or `knowledge/` la
 ## Pull requests
 
 - Fill in the [pull request template](.github/pull_request_template.md); it follows the report in [`knowledge/github.md`](knowledge/github.md).
-- Add a release label: `release:major`, `release:minor`, or `release:patch` (the default). See [Releases](docs/development.md#releases).
+- Add exactly one release label: `release:major`, `release:minor`, `release:patch`, or `release:none`. CI fails without it. See [Releases](docs/development.md#releases).
 - Keep each pull request focused. Stacked pull requests are welcome for larger work: base each one on the previous branch and say so in the summary.
 
 ## Credit for borrowed ideas

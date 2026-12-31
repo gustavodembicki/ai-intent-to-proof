@@ -27,5 +27,5 @@
 
 </details>
 
-- [ ] Release label set (`release:major`, `release:minor`, or `release:patch`).
+- [ ] One release label set: `release:major`, `release:minor`, `release:patch`, or `release:none` ([which one](https://github.com/gustavodembicki/ai-intent-to-proof/blob/main/docs/development.md#releases)).
 - [ ] Borrowed ideas credited in `ACKNOWLEDGEMENTS.md`.

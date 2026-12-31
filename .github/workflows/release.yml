@@ -48,16 +48,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git tag --points-at "$GITHUB_SHA" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "Commit is already released; nothing to do."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          labels="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].labels[].name' || true)"
-          version="$(python scripts/release.py next-version --tags "$(git tag --list 'v*')" --labels "$labels")"
-          echo "Next version: $version (labels: ${labels:-none})"
-          echo "skip=false" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          plan="$(python scripts/release.py plan --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --tags "$(git tag --list 'v*')")"
+          echo "$plan"
+          echo "$plan" >> "$GITHUB_OUTPUT"
 
       - name: Build release assets
         if: steps.version.outputs.skip == 'false'

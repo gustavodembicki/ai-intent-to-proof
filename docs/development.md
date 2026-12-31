@@ -58,15 +58,23 @@ CI runs `ruff check --select E9,F .` (syntax errors and pyflakes: undefined name
 
 ## Releases
 
-Every merge to `main` runs [`.github/workflows/release.yml`](../.github/workflows/release.yml): it reruns the tests and the validator, computes the next version, builds the assets with [`scripts/release.py`](../scripts/release.py), attests their build provenance, and publishes a GitHub release with notes generated from the merged pull requests.
+Every merge to `main` runs [`.github/workflows/release.yml`](../.github/workflows/release.yml): it reruns the tests and the validator, and decides the release from every pull request merged since the last one. If there is something to publish, it builds the assets with [`scripts/release.py`](../scripts/release.py), attests their build provenance, and publishes a GitHub release with notes generated from the merged pull requests.
 
-The version follows `MAJOR.MINOR.PATCH`. The first release is `1.0.0`. Label the pull request to choose the bump; without a label it is a patch:
+The version follows `MAJOR.MINOR.PATCH`. Every pull request carries exactly one release label; [CI](../.github/workflows/release-label.yml) fails without it. Take the first that fits:
 
-| Label | Use for | Example |
-|---|---|---|
-| `release:major` | Breaking changes | `1.4.2` → `2.0.0` |
-| `release:minor` | Features and quality improvements | `1.4.2` → `1.5.0` |
-| `release:patch` | Fixes | `1.4.2` → `1.4.3` |
+1. Does it break or remove something people use, or make them act? `release:major`.
+2. Will people notice something new or different, including how agents behave? `release:minor`.
+3. Does it change a file that ships (`AGENTS.md`, `README.md`, `ACKNOWLEDGEMENTS.md`, `LICENSE`, `docs/`, `hooks/`, `knowledge/`, `scripts/`, `skills/`, or `install.py`)? `release:patch`.
+4. Otherwise, such as CI, tests, or evals: `release:none`.
+
+| Label | Example |
+|---|---|
+| `release:major` | `1.4.2` → `2.0.0` |
+| `release:minor` | `1.4.2` → `1.5.0` |
+| `release:patch` | `1.4.2` → `1.4.3` |
+| `release:none` | Nothing is published; the change goes out with the next release |
+
+The highest label since the last release wins, so merging several pull requests close together loses none. A commit that reached `main` without a label counts as a patch. If the labels cannot be read, the release fails instead of guessing: rerun the workflow.
 
 The release holds `ai-intent-to-proof-<version>.zip` (built deterministically: the same source gives the same bytes), `install.py` stamped with that version and the zip's SHA-256, and `SHA256SUMS`. The `install.py` at the repository root is the unstamped template and refuses to run. To build locally:
 

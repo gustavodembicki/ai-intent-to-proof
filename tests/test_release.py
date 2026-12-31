@@ -4,7 +4,10 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from scripts.release import ReleaseError, build_release, next_version, stamp_installer
+from unittest import mock
+
+from scripts import release
+from scripts.release import ReleaseError, build_release, label_problem, next_version, plan_release, stamp_installer
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +33,72 @@ class NextVersionTests(unittest.TestCase):
 
     def test_latest_tag_is_compared_numerically(self):
         self.assertEqual(next_version(["v1.9.0", "v1.10.0", "v1.2.0"]), "1.10.1")
+
+
+class PlanReleaseTests(unittest.TestCase):
+    """The version covers every change since the last release, not only the last one merged."""
+
+    tags = ["v2.0.8"]
+
+    def test_only_none_changes_publish_nothing(self):
+        self.assertIsNone(plan_release(self.tags, [["release:none"], ["release:none", "documentation"]]))
+
+    def test_no_change_since_the_last_release_publishes_nothing(self):
+        self.assertIsNone(plan_release(self.tags, []))
+
+    def test_an_earlier_minor_is_not_lost(self):
+        for last in ("release:patch", "release:none"):
+            with self.subTest(last=last):
+                self.assertEqual(plan_release(self.tags, [[last], ["release:minor"]]), "2.1.0")
+
+    def test_a_change_without_a_label_is_a_patch_even_next_to_none(self):
+        self.assertEqual(plan_release(self.tags, [["release:none"], []]), "2.0.9")
+
+    def test_reads_the_labels_of_every_commit_since_the_last_release(self):
+        labels = {"b": ["release:patch"], "a": ["release:minor"]}
+        with mock.patch.object(release, "commits_since", return_value=["b", "a"]) as commits:
+            with mock.patch.object(release, "commit_labels", side_effect=lambda repository, commit: labels[commit]):
+                self.assertEqual(release.plan("owner/repo", "b", ["v2.0.7", "v2.0.8"]), "2.1.0")
+        commits.assert_called_once_with("v2.0.8", "b")
+
+    def test_a_failed_label_lookup_stops_the_release(self):
+        with mock.patch.object(release.subprocess, "run", side_effect=release.subprocess.CalledProcessError(1, "gh", stderr="HTTP 502")):
+            with self.assertRaisesRegex(ReleaseError, "HTTP 502"):
+                release.commit_labels("owner/repo", "a")
+
+
+class LabelCheckTests(unittest.TestCase):
+    def test_exactly_one_release_label_passes(self):
+        for label in ("release:major", "release:minor", "release:patch", "release:none"):
+            with self.subTest(label=label):
+                self.assertIsNone(label_problem(["documentation", label]))
+
+    def test_none_or_several_fail(self):
+        self.assertIn("no release label", label_problem(["documentation"]))
+        self.assertIn("release:minor, release:none", label_problem(["release:none", "release:minor"]))
+
+    def test_an_unknown_release_label_fails(self):
+        self.assertIn("release:beta", label_problem(["release:beta", "release:patch"]))
+
+
+class WorkflowTests(unittest.TestCase):
+    def read(self, path):
+        return (REPOSITORY_ROOT / path).read_text(encoding="utf-8")
+
+    def test_release_uses_the_plan_and_never_hides_a_failed_lookup(self):
+        workflow = self.read(".github/workflows/release.yml")
+
+        self.assertIn("python scripts/release.py plan", workflow)
+        self.assertNotIn("|| true", workflow)
+
+    def test_label_check_reruns_when_labels_change(self):
+        workflow = self.read(".github/workflows/release-label.yml")
+
+        self.assertIn("types: [opened, reopened, synchronize, labeled, unlabeled]", workflow)
+        self.assertIn("scripts/release.py check-labels", workflow)
+
+    def test_dependabot_updates_publish_nothing(self):
+        self.assertIn("- release:none", self.read(".github/dependabot.yml"))
 
 
 class StampTests(unittest.TestCase):
